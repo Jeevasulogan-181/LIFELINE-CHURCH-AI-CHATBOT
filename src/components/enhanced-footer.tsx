@@ -4,22 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useLanguage } from '@/components/language-provider'
 import { motion } from 'framer-motion'
+import { useSite } from '@/hooks/use-site'
 
-// Hardcode your church info here
-const CHURCH = {
-  name:         'Lifeline Church',
-  address:      '123 Church Street, City, State, Country',
-  phone:        '+1 234 567 890',
-  email:        'info@lifelinechurch.org',
-  facebook:     '#',
-  instagram:    '#',
-  youtube:      '#',
-  serviceTimes: [
-    'Sunday English Service: 9:00 AM',
-    'Sunday Tamil Service: 11:00 AM',
-    'Bible Study: Wednesday 7:30 PM',
-  ],
-}
 
 const translations = {
   bengali: { subscribe: 'সাবস্ক্রাইব করুন', subscribeDesc: 'সর্বশেষ আপডেটের জন্য', email: 'আপনার ইমেইল', signUp: 'সাইন আপ', quickLinks: 'দ্রুত লিঙ্ক', contactUs: 'যোগাযোগ করুন', serviceTime: 'সেবার সময়', copyright: 'সর্বস্বত্ব সংরক্ষিত' },
@@ -30,6 +16,7 @@ const translations = {
 export function EnhancedFooter() {
   const { language } = useLanguage()
   const content = translations[language]
+  const CHURCH = useSite()
   const iv = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } }
   return (
     <footer className="relative border-t border-violet-500/15 mt-auto overflow-hidden">

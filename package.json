@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "admin": "vite --config admin/vite.config.ts",
+    "server": "npm --prefix server run dev",
     "build": "tsc && vite build",
+    "build:admin": "tsc && vite build --config admin/vite.config.ts",
     "preview": "vite preview",
     "lint": "eslint ."
   },
