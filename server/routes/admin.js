@@ -17,11 +17,13 @@ const cookieBase = { httpOnly: true, sameSite: 'strict', path: '/api/admin', sec
 const adminEmail = () => (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
 const isReady = () => Boolean(getDb().admin?.totpEnabled)
 
-// One-time setup code, printed in the server console until the admin account is created.
-export let setupCode = null
+// One-time setup code, printed in the server console until the admin account is
+// created. It is saved, so it stays the same when the server restarts.
 export function ensureSetupCode() {
-  if (!isReady() && !setupCode) setupCode = crypto.randomBytes(4).toString('hex').toUpperCase()
-  return setupCode
+  const db = getDb()
+  if (isReady()) return null
+  if (!db.setupCode) { db.setupCode = crypto.randomBytes(4).toString('hex').toUpperCase(); save() }
+  return db.setupCode
 }
 
 function startSession(res) {
@@ -64,7 +66,7 @@ router.post('/auth/setup', async (req, res) => {
   const { email, password, code } = req.body || {}
   const key = `setup:${req.ip}`
   if (tooManyAttempts(key)) return res.status(429).json({ error: 'Too many attempts. Try again in 15 minutes.' })
-  if (String(code || '').trim().toUpperCase() !== setupCode) {
+  if (String(code || '').replace(/[\s-]/g, '').toUpperCase() !== ensureSetupCode()) {
     recordFailure(key)
     return res.status(401).json({ error: 'The setup code is wrong. Check the API server console.' })
   }
@@ -97,7 +99,8 @@ router.post('/auth/setup/verify', (req, res) => {
   admin.totpEnabled = true
   admin.lastTotpStep = step
   save()
-  setupCode = null
+  delete getDb().setupCode
+  save()
   startSession(res)
   res.json({ ok: true, email: admin.email })
 })

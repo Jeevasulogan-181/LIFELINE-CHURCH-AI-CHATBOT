@@ -4,5 +4,6 @@
 import { getDb, save } from './lib/store.js'
 
 getDb().admin = null
+delete getDb().setupCode
 save()
 console.log('Admin account removed. Restart the API server; it will print a new setup code.')
