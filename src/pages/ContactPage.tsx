@@ -8,24 +8,19 @@ import { Label } from '../components/ui/label'
 import { MapPin, Phone, Mail, Clock, Send, Heart } from 'lucide-react'
 import { useToast } from '../hooks/use-toast'
 import { postContact, postPrayer } from '../lib/api'
+import { useSite } from '../hooks/use-site'
 
-// ── Hardcode your church contact info here ────────────────────────────────────
-const CHURCH = {
-  address:      '123 Church Street, City, State, Country',
-  phone:        '+1 234 567 890',
-  email:        'info@lifelinechurch.org',
-  serviceTimes: 'Sunday 9:00 AM (English) · 11:00 AM (Tamil)',
-}
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
+  const CHURCH = useSite()
 
   const contactItems = [
     { icon: MapPin, title: 'Address',       content: CHURCH.address,      gradient: 'from-violet-500 to-indigo-600', glow: 'rgba(124,58,237,0.35)' },
     { icon: Phone,  title: 'Phone',         content: CHURCH.phone,        gradient: 'from-emerald-500 to-teal-600',  glow: 'rgba(16,185,129,0.35)' },
     { icon: Mail,   title: 'Email',         content: CHURCH.email,        gradient: 'from-cyan-500 to-blue-600',     glow: 'rgba(8,145,178,0.35)'  },
-    { icon: Clock,  title: 'Service Times', content: CHURCH.serviceTimes, gradient: 'from-rose-500 to-pink-600',     glow: 'rgba(244,63,94,0.35)'  },
+    { icon: Clock,  title: 'Service Times', content: CHURCH.serviceTimes.join(' · '), gradient: 'from-rose-500 to-pink-600',     glow: 'rgba(244,63,94,0.35)'  },
   ]
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -41,8 +36,8 @@ export default function ContactPage() {
       await postContact(data)
       toast({ title: 'Message Sent! ✨', description: "We'll get back to you as soon as possible." })
       frm.reset()
-    } catch {
-      toast({ title: 'Error', description: 'Failed to send. Please try again.', variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Error', description: err instanceof Error ? err.message : 'Failed to send. Please try again.', variant: 'destructive' })
     } finally { setIsSubmitting(false) }
   }
 
@@ -57,8 +52,8 @@ export default function ContactPage() {
       await postPrayer(data)
       toast({ title: 'Prayer Request Submitted 🙏', description: 'Our prayer team will lift you up.' })
       frm.reset()
-    } catch {
-      toast({ title: 'Error', description: 'Failed to submit. Please try again.', variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Error', description: err instanceof Error ? err.message : 'Failed to submit. Please try again.', variant: 'destructive' })
     }
   }
 

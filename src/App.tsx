@@ -11,6 +11,7 @@ import GalleryPage from './pages/GalleryPage'
 import ContactPage from './pages/ContactPage'
 import SermonPage from './pages/SermonPage'
 import ProgrammesPage from './pages/ProgrammesPage'
+import BiblePage from './pages/BiblePage'
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/sermon" element={<SermonPage />} />
                 <Route path="/programmes" element={<ProgrammesPage />} />
+                <Route path="/bible" element={<BiblePage />} />
               </Routes>
             </main>
             <EnhancedFooter />
